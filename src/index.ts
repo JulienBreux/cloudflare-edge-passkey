@@ -1,3 +1,4 @@
+import { exports } from "cloudflare:workers";
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -34,13 +35,13 @@ interface CredentialRow {
 
 async function startCeremony(ctx: Context, state: CeremonyState, options: unknown) {
   const id = crypto.randomUUID();
-  await ctx.env.CEREMONIES.getByName(id).start(state);
+  await exports.Ceremony.getByName(id).start(state);
   return json(options, { headers: { "set-cookie": setCookie(ctx.url, "ceremony", id, 300) } });
 }
 
 async function consumeCeremony<K extends CeremonyState["kind"]>(ctx: Context, kind: K) {
   const id = getCookie(ctx.request, "ceremony");
-  const state = id && UUID.test(id) ? await ctx.env.CEREMONIES.getByName(id).consume() : null;
+  const state = id && UUID.test(id) ? await exports.Ceremony.getByName(id).consume() : null;
   if (state?.kind !== kind) throw new HttpError(400, "This attempt expired or was already used");
   return state as Extract<CeremonyState, { kind: K }>;
 }
@@ -157,7 +158,7 @@ async function loginVerify(ctx: Context) {
 /** The cookie carries the user id, so a check goes straight to the right object. */
 async function openSession(ctx: Context, userId: string, username: string, status: number) {
   const userAgent = ctx.request.headers.get("user-agent") ?? "Unknown device";
-  const { id, secret } = await ctx.env.SESSIONS.getByName(userId).create(userAgent);
+  const { id, secret } = await exports.UserSessions.getByName(userId).create(userAgent);
   const headers = new Headers();
   headers.append("set-cookie", setCookie(ctx.url, "session", `${userId}.${id}.${secret}`, SESSION_TTL_MS / 1000));
   headers.append("set-cookie", setCookie(ctx.url, "ceremony", "", 0));
@@ -167,7 +168,7 @@ async function openSession(ctx: Context, userId: string, username: string, statu
 async function requireSession(ctx: Context) {
   const [userId, id, secret] = (getCookie(ctx.request, "session") ?? "").split(".");
   if (userId && id && secret && UUID.test(userId) && UUID.test(id)) {
-    const sessions = ctx.env.SESSIONS.getByName(userId);
+    const sessions = exports.UserSessions.getByName(userId);
     if (await sessions.verify(id, secret)) return { userId, id, sessions };
   }
   throw new HttpError(401, "Not signed in", { "set-cookie": setCookie(ctx.url, "session", "", 0) });
@@ -205,7 +206,7 @@ async function revokeAllSessions(ctx: Context) {
 
 async function limit(ctx: Context) {
   const network = networkOf(ctx.request.headers.get("cf-connecting-ip") ?? "local");
-  const wait = await ctx.env.LIMITERS.getByName(network).hit(ctx.env.RATE_LIMIT_PER_MINUTE, 60_000);
+  const wait = await exports.RateLimiter.getByName(network).hit(ctx.env.RATE_LIMIT_PER_MINUTE, 60_000);
   if (wait > 0) throw new HttpError(429, `Too many attempts. Try again in ${wait} s`, { "retry-after": String(wait) });
 }
 
