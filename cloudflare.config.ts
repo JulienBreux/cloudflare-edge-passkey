@@ -1,6 +1,22 @@
 import { bindings, defineConfig, exports } from "cf/config";
-import pkg from "./package.json" with { type: "json" };
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+declare const process: { env: Record<string, string | undefined>; loadEnvFile(): void };
+
+// Only names the local database. The db:local script uses the same id.
+const LOCAL_D1_ID = "00000000-0000-4000-8000-000000000000";
+
+/** cf does not expose .env to this file, so load it here. Variables already set win. */
+function remoteD1Id() {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // No .env file, as in CI.
+  }
+  const id = process.env.D1_DATABASE_ID;
+  if (!id) throw new Error("Set D1_DATABASE_ID in .env or in the environment. See .env.example.");
+  return id;
+}
 
 const sqlite = exports.durableObject({ storage: "sqlite" });
 
@@ -15,8 +31,7 @@ export default defineConfig(({ mode }) => ({
     env: {
       // Raised for the tests, which all share the local address.
       RATE_LIMIT_PER_MINUTE: bindings.json(mode === "e2e" ? 40 : 30),
-      // The id lives in package.json, because the migration scripts need it too.
-      DB: bindings.d1({ name: "passkeys-db", id: pkg.config.d1_database_id }),
+      DB: bindings.d1({ name: "passkeys-db", id: mode === "production" ? remoteD1Id() : LOCAL_D1_ID }),
     },
     exports: { Ceremony: sqlite, UserSessions: sqlite, RateLimiter: sqlite },
   },

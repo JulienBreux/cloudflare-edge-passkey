@@ -23,10 +23,13 @@ The dev server does not apply `public/_headers`, so the Content Security Policy 
 
 ```sh
 npx cf auth login
-npx cf d1 create --name passkeys-db   # copy the id into config.d1_database_id in package.json
+npx cf d1 create --name passkeys-db   # prints the database uuid
+cp .env.example .env                  # set D1_DATABASE_ID to that uuid
 npm run db:remote
 npm run deploy
 ```
+
+In CI, set `D1_DATABASE_ID` as an environment variable instead. Local development and tests do not need it.
 
 Passkeys are bound to the hostname. Those created on `workers.dev` will not work on a custom domain, so choose the domain first.
 
