@@ -1,0 +1,23 @@
+{
+  "name": "cloudflare-edge-passkey",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run db:local && wrangler dev",
+    "db:local": "wrangler d1 migrations apply passkeys-db --local",
+    "db:remote": "wrangler d1 migrations apply passkeys-db --remote",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

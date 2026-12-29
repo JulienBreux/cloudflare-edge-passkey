@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edge Passkeys</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Edge Passkeys</h1>
+      <p>Passwordless sign-in on Cloudflare Workers, with sessions you can revoke from any device.</p>
+    </header>
+
+    <p id="message" role="status" hidden></p>
+
+    <section id="signed-out" hidden>
+      <form id="register">
+        <label for="username">Username</label>
+        <div class="row">
+          <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32">
+          <button>Create a passkey</button>
+        </div>
+      </form>
+      <p class="alt">Already registered? <button id="login" class="link" type="button">Sign in with your passkey</button></p>
+    </section>
+
+    <section id="signed-in" hidden>
+      <h2>Signed in as <span id="who"></span></h2>
+      <ul id="sessions"></ul>
+      <button id="revoke-all" type="button">Sign out everywhere</button>
+    </section>
+
+    <section>
+      <h2>Requests</h2>
+      <ol id="trace"></ol>
+    </section>
+  </main>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
