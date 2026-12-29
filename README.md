@@ -35,7 +35,7 @@ Passkeys are bound to the hostname. Those created on `workers.dev` will not work
 
 ## How a sign-in works
 
-Start the app with `npm run dev`, then follow along in a second terminal. To try a deployed app, set `URL` to its address.
+Start the app with `npm run dev`, then follow along in a second terminal. To try a deployed app, set `URL` to its address, without a trailing slash.
 
 ```sh
 URL=http://localhost:8787
