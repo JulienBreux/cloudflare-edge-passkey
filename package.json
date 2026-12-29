@@ -3,15 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "config": {
-    "d1_database_id": "00000000-0000-4000-8000-000000000000"
-  },
   "scripts": {
     "dev": "npm run db:local && cf dev",
     "build": "cf build",
-    "db:local": "cf d1 migrations apply $npm_package_config_d1_database_id --local",
+    "db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
     "db:e2e": "rm -rf .cloudflare/e2e && npm run db:local -- --persist-to .cloudflare/e2e",
-    "db:remote": "cf d1 migrations apply $npm_package_config_d1_database_id",
+    "db:remote": "[ -n \"$D1_DATABASE_ID\" ] || [ ! -f .env ] || . ./.env; cf d1 migrations apply \"${D1_DATABASE_ID:?Set it in .env or in the environment}\"",
     "deploy": "cf deploy",
     "types": "cf workers types",
     "typecheck": "cf workers types && tsc --noEmit",
