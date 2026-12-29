@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloudflare-edge-passkey",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  // Static files are served without running the Worker. Only /api/* runs code.
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "vars": { "RATE_LIMIT_PER_MINUTE": 30 },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "passkeys-db",
+      // Replace with the id printed by: npx wrangler d1 create passkeys-db
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "CEREMONIES", "class_name": "Ceremony" },
+      { "name": "SESSIONS", "class_name": "UserSessions" },
+      { "name": "LIMITERS", "class_name": "RateLimiter" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Ceremony", "UserSessions", "RateLimiter"] }
+  ]
+}
