@@ -10,10 +10,9 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
   webServer: {
-    // A fresh local state for every run. The limit is raised for the shared local address.
-    command:
-      "rm -rf .wrangler/e2e && npx wrangler d1 migrations apply passkeys-db --local --persist-to .wrangler/e2e && " +
-      `npx wrangler dev --port ${port} --persist-to .wrangler/e2e --var RATE_LIMIT_PER_MINUTE:40`,
+    // A fresh local state for every run. The e2e mode also raises the rate limit.
+    // Tests use the built app, because the dev server does not apply public/_headers.
+    command: `npm run db:e2e && npx cf build --mode e2e && npx vite preview --mode e2e --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
     timeout: 60_000,

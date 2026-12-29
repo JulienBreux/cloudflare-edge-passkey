@@ -4,11 +4,12 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "lib": ["es2024"],
-    "types": ["./worker-configuration.d.ts"],
+    "types": [],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["src", "worker-configuration.d.ts"]
+  "include": ["src", "cloudflare.config.ts", ".cloudflare/types"]
 }

@@ -1,6 +1,7 @@
 node_modules/
 .wrangler/
 .dev.vars*
-worker-configuration.d.ts
+.cloudflare/
+.env*
 test-results/
 playwright-report/

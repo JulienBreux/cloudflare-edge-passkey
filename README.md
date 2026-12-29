@@ -15,13 +15,15 @@ npm run typecheck
 npx playwright install chromium && npm test
 ```
 
-The tests drive a real browser with a virtual authenticator against the local Workers runtime.
+The tests build the app, then drive a real browser with a virtual authenticator against the local Workers runtime.
+
+The dev server does not apply `public/_headers`, so the Content Security Policy is only active in the tests and once deployed.
 
 ## Deploy it
 
 ```sh
-npx wrangler login
-npx wrangler d1 create passkeys-db   # copy the id into wrangler.jsonc
+npx cf auth login
+npx cf d1 create --name passkeys-db   # copy the id into config.d1_database_id in package.json
 npm run db:remote
 npm run deploy
 ```
