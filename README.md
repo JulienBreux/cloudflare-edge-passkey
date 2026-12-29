@@ -35,11 +35,48 @@ Passkeys are bound to the hostname. Those created on `workers.dev` will not work
 
 ## How a sign-in works
 
-1. `POST /api/login/options` creates a challenge, stores it in a `Ceremony` object and sets a five-minute cookie.
-2. The browser signs the challenge with the passkey.
-3. `POST /api/login/verify` consumes the challenge, reads the public key from D1 and checks the signature.
-4. The user's `UserSessions` object creates a session. The cookie holds a random secret; the object keeps only its hash.
-5. Every authenticated request asks that object whether the session is still valid.
+Start the app with `npm run dev`, then follow along in a second terminal. To try a deployed app, set `URL` to its address.
+
+```sh
+URL=http://localhost:8787
+```
+
+**1. The server issues a challenge.** `POST /api/login/options` creates it, stores it in a `Ceremony` object and sets a five-minute cookie.
+
+```sh
+curl -i -c cookies.txt -X POST "$URL/api/login/options" -H "Origin: $URL"
+```
+
+The `Origin` header is required: without it, the API answers `403`.
+
+**2. The browser signs the challenge with the passkey.** `curl` cannot do this step, because the private key never leaves the authenticator.
+
+**3. The server checks the signature.** `POST /api/login/verify` consumes the challenge, reads the public key from D1 and checks the signature. Send an unknown passkey, twice:
+
+```sh
+curl -b cookies.txt -X POST "$URL/api/login/verify" -H "Origin: $URL" --json '{"id":"unknown"}'
+curl -b cookies.txt -X POST "$URL/api/login/verify" -H "Origin: $URL" --json '{"id":"unknown"}'
+```
+
+The first call answers `Sign-in refused`. The second answers `This attempt expired or was already used`, because a challenge works only once.
+
+**4. The server opens a session.** The user's `UserSessions` object creates it. The cookie holds a random secret; the object keeps only its hash.
+
+To get a session, sign in at <http://localhost:8787>, then copy the value of the `session` cookie from the browser's developer tools (`__Host-session` over HTTPS). It gives full access to the account, so do not share it.
+
+```sh
+COOKIE="session=<value>"   # "__Host-session=<value>" over HTTPS
+```
+
+**5. Every authenticated request asks that object whether the session is still valid.** List the sessions, revoke them all, then list them again:
+
+```sh
+curl -b "$COOKIE" "$URL/api/me"
+curl -b "$COOKIE" -X DELETE "$URL/api/sessions" -H "Origin: $URL"
+curl -b "$COOKIE" "$URL/api/me"
+```
+
+The last call answers `Not signed in`: the revocation applies at once, and the browser is signed out too.
 
 ## Design decisions
 
